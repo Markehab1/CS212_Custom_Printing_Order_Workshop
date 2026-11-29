@@ -36,15 +36,24 @@ int main() {
     cout << "Material found: " << result->name << endl;
   else
     cout << "Material not found" << endl;
+      // Test 2: Search using lowercase letters
+  result = searchMaterialByName("mug");
+  if (result != NULL) cout << "Material found: " << result->name << endl;
+  else cout << "Material not found" << endl;
 
-  // Test 2: Search for a non-existing material
+  // Test 3: Search using uppercase letters
+  result = searchMaterialByName("MUG");
+  if (result != NULL) cout << "Material found: " << result->name << endl;
+  else cout << "Material not found" << endl;
+
+  // Test 4: Search for a non-existing material
   result = searchMaterialByName("Shoes");
 
   if (result != NULL)
     cout << "Material found: " << result->name << endl;
   else
     cout << "Material not found" << endl;
-      // Test 3: Search in a linked list with one node
+      // Test 5: Search in a linked list with one node
   first->next = NULL;
   materialHead = first;
 
@@ -54,7 +63,7 @@ int main() {
     cout << "Material found: " << result->name << endl;
   else
     cout << "Material not found" << endl;
-      // Test 4: Search using an empty name
+      // Test 6: Search using an empty name
   result = searchMaterialByName("");
 
   if (result != NULL)
@@ -62,7 +71,7 @@ int main() {
   else
     cout << "Material not found" << endl;
 
-  // Test 5: Search in an empty linked list
+  // Test 7: Search in an empty linked list
   materialHead = NULL;
 
   result = searchMaterialByName("Mug");
