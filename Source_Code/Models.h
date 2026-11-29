@@ -4,7 +4,7 @@
 #include <string>
 using namespace std;
 
-// Structure to store material information
+// A material the workshop prints on (stored in the Linked List)
 struct Material {
     int id;
     string name;
@@ -12,17 +12,17 @@ struct Material {
     int stock;
 };
 
-// Structure to store customer order information
+// A printing order (stored in the BST, its ID waits in the Queue)
 struct Order {
     int orderId;
     string customer;
     int materialId;
     int qty;
     string design;
-    string status;
+    string status;   // "Pending" or "Done"
 };
 
-// Structure to store design revision information
+// An old design saved before a change (stored in the Stack for Undo)
 struct Revision {
     int orderId;
     string oldDesign;

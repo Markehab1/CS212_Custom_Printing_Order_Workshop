@@ -3,7 +3,6 @@
 
 #include "MaterialList.h"
 
-// Search for a material by its name
-Material* searchMaterialByName(string name);
+Material* searchMaterialByName(string name);   // NULL if not found
 
 #endif
