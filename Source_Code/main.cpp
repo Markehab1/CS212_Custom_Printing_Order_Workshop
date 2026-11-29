@@ -2,6 +2,7 @@
 #include <string>
 #include <limits>
 #include <cstdlib>   // for system()
+#include <cctype>    // for isalpha()
 #include "MaterialList.h"
 #include "Sorting.h"
 #include "Search.h"
@@ -79,6 +80,140 @@ void comingSoon() {
   cout << "Coming soon...\n";
 }
 
+
+// ================= Sample data =================
+
+// Adds a few materials at startup so the demo is ready right away
+void loadSampleData() {
+  addMaterial({1, "T-Shirt", 150, 40});
+  addMaterial({2, "Mug", 80, 25});        // low stock, for Scenario B
+  addMaterial({3, "Paper", 5, 500});
+}
+
+
+// ================= Materials actions =================
+
+
+void addMaterialUI() {
+  Material m;
+
+  m.id = readInt("Material ID: ");
+  while (m.id <= 0 || m.id > 1000) {
+    cout << "ID must be between 1 and 1000.\n";
+    m.id = readInt("Material ID: ");
+  }
+
+  m.name = readText("Name: ");
+
+
+  m.price = readDouble("Price: ");
+while (m.price <= 0 || m.price > 10000) {
+  cout << "Price must be more than 0 and up to 10000.\n";
+  m.price = readDouble("Price: ");
+}
+
+  m.stock = readInt("Stock: ");
+  while (m.stock < 0) {
+    cout << "Stock can't be negative.\n";
+    m.stock = readInt("Stock: ");
+  }
+
+  if (addMaterial(m)) {
+    cout << "Material added successfully.\n";
+  } else {
+    cout << "Could not add: this ID already exists.\n";
+  }
+}
+
+
+// Asks for a material ID and removes it from the list
+void deleteMaterialUI() {
+  if (isMaterialListEmpty()) {
+    cout << "No materials to delete.\n";
+    return;
+  }
+
+  int id = readInt("Material ID to delete: ");
+  if (deleteMaterial(id)) {
+    cout << "Material deleted.\n";
+  } else {
+    cout << "Material not found.\n";
+  }
+}
+
+// Changes the price and stock of an existing material
+void updateMaterialUI() {
+  int id = readInt("Material ID to update: ");
+  Material* m = findMaterial(id);
+  if (m == NULL) {
+    cout << "Material not found.\n";
+    return;
+  }
+
+  cout << "Current: " << m->name << " | Price: $" << m->price
+      << " | Stock: " << m->stock << "\n";
+
+  double price = readDouble("New price: ");
+  while (price <= 0 || price > 10000) {
+    cout << "Price must be more than 0 and up to 10000.\n";
+    price = readDouble("New price: ");
+  }
+
+  int stock = readInt("New stock: ");
+  while (stock < 0) {
+    cout << "Stock can't be negative.\n";
+    stock = readInt("New stock: ");
+  }
+
+  if (updateMaterial(id, price, stock)) {
+    cout << "Material updated.\n";
+  } else {
+    cout << "Could not update the material.\n";
+  }
+}
+
+// Shows one material's details by its ID
+void findMaterialUI() {
+  int id = readInt("Material ID: ");
+  Material* m = findMaterial(id);
+  if (m == NULL) {
+    cout << "Material not found.\n";
+  } else {
+    cout << "ID: " << m->id << " | Name: " << m->name
+        << " | Price: $" << m->price << " | Stock: " << m->stock << "\n";
+  }
+}
+
+// Sorts the materials from cheapest to most expensive, then shows them
+void sortMaterialsUI() {
+  if (isMaterialListEmpty()) {
+    cout << "No materials to sort.\n";
+    return;
+  }
+  sortMaterialsByPrice();
+  cout << "Materials sorted by price (cheapest first):\n\n";
+  displayMaterials();
+}
+
+// Adds more stock to an existing material
+void restockUI() {
+  int id = readInt("Material ID to restock: ");
+  Material* m = findMaterial(id);
+  if (m == NULL) {
+    cout << "Material not found.\n";
+    return;
+  }
+
+  int amount = readInt("Amount to add: ");
+  while (amount <= 0) {
+    cout << "Amount must be more than 0.\n";
+    amount = readInt("Amount to add: ");
+  }
+
+  m->stock += amount;
+  cout << "New stock of " << m->name << ": " << m->stock << "\n";
+}
+
 // ================= Sub-menus =================
 
 void materialsMenu() {
@@ -98,14 +233,14 @@ void materialsMenu() {
     choice = readInt("Choose: ");
 
     switch (choice) {
-      case 1: comingSoon(); break;
-      case 2: comingSoon(); break;
-      case 3: comingSoon(); break;
-      case 4: comingSoon(); break;
-      case 5: comingSoon(); break;
-      case 6: comingSoon(); break;
-      case 7: comingSoon(); break;
-      case 8: comingSoon(); break;
+      case 1: addMaterialUI(); break;
+      case 2: deleteMaterialUI(); break;
+      case 3: updateMaterialUI(); break;
+      case 4: findMaterialUI(); break;
+      case 5: comingSoon(); break;          // Jana's search by name (not merged yet)
+      case 6: displayMaterials(); break;
+      case 7: sortMaterialsUI(); break;
+      case 8: restockUI(); break;
       case 0: break;
       default: cout << "Invalid choice, try again.\n";
     }
@@ -198,6 +333,7 @@ void reportsMenu() {
 // ================= Main menu =================
 
 int main() {
+  loadSampleData();
   int choice;
   do {
     clearScreen();
