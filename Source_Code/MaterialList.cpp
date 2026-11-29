@@ -103,17 +103,17 @@ void displayMaterials() {
   const streamsize previousPrecision = cout.precision();
 
   cout << right << setw(idWidth) << "ID" << " | "
-       << left << setw(nameWidth) << "Name" << " | "
-       << right << setw(priceWidth) << "Price" << " | "
-       << setw(stockWidth) << "Stock" << '\n';
+      << left << setw(nameWidth) << "Name" << " | "
+      << right << setw(priceWidth) << "Price ($)" << " | "
+      << setw(stockWidth) << "Stock" << '\n';
 
   cout << fixed << setprecision(2);
   for (const MaterialNode* current = materialHead; current != NULL; current = current->next) {
     const Material& material = current->data;
     cout << right << setw(idWidth) << material.id << " | "
-         << left << setw(nameWidth) << material.name << " | "
-         << right << setw(priceWidth) << material.price << " | "
-         << setw(stockWidth) << material.stock << '\n';
+        << left << setw(nameWidth) << material.name << " | "
+        << right << setw(priceWidth) << material.price << " | "
+        << setw(stockWidth) << material.stock << '\n';
   }
 
   cout.flags(previousFlags);
