@@ -9,37 +9,6 @@ void check(bool ok) {
     cout << "FAIL" << endl;
 }
 int main() {
-    cout << "Test 1 - new queue is empty: ";
-  if (isQueueEmpty())
-   cout << "PASS" << endl;
-  else
-    cout << "FAIL" << endl;
-
-    cout << "Test 2 - new queue is NOT full: ";
-  if (!isQueueFull())
-   cout << "PASS" << endl;
-  else
-    cout << "FAIL" << endl;
-
-
-    cout << "Test 3 - add order 101: ";
-  if (enqueueOrder(101))
-    cout << "PASS" << endl;
-  else
-    cout << "FAIL" << endl;
-
-  cout << "Test 4 - queue is NOT empty after adding: ";
-  if (!isQueueEmpty())
-    cout << "PASS" << endl;
-  else
-    cout << "FAIL" << endl;
-
-  cout << "Test 5 - reject invalid ID -5: ";
-  if (!enqueueOrder(-5))
-    cout << "PASS" << endl;
-  else
-    cout << "FAIL" << endl;
-
   // ===== Empty queue =====
   cout << "Test 1 - new queue is empty: ";
   check(isQueueEmpty());
