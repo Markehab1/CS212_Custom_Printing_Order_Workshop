@@ -241,6 +241,14 @@ void restockUI() {
   cout << "New stock of " << m->name << ": " << m->stock << "\n";
 }
 
+// Shows the order IDs waiting on the production line (first in line first)
+void showWaitingOrdersUI() {
+  displayQueue();
+  if (!isQueueEmpty()) {
+    cout << "Total waiting: " << queueSize() << "\n";
+  }
+}
+
 // ================= Sub-menus =================
 
 void materialsMenu() {
@@ -319,7 +327,7 @@ void productionMenu() {
 
     switch (choice) {
       case 1: comingSoon(); break;
-      case 2: comingSoon(); break;
+      case 2: showWaitingOrdersUI(); break;
       case 0: break;
       default: cout << "Invalid choice, try again.\n";
     }
