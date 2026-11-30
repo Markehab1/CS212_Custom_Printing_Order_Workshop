@@ -76,6 +76,18 @@ void pauseScreen() {
   getline(cin, dummy);
 }
 
+// Returns true if the text has at least one letter (so "43" is not a valid name)
+bool hasLetter(string text) {
+  for (int i = 0; i < text.length(); i++) {
+    if (isalpha(text[i])) {
+      return true;
+    }
+  }
+  return false;
+}
+
+
+
 void comingSoon() {
   cout << "Coming soon...\n";
 }
@@ -104,7 +116,10 @@ void addMaterialUI() {
   }
 
   m.name = readText("Name: ");
-
+  while (!hasLetter(m.name)) {
+    cout << "Name must contain letters.\n";
+    m.name = readText("Name: ");
+  }
 
   m.price = readDouble("Price: ");
 while (m.price <= 0 || m.price > 10000) {
@@ -184,6 +199,18 @@ void findMaterialUI() {
   }
 }
 
+// Finds a material by its name (not case-sensitive)
+void searchMaterialUI() {
+  string name = readText("Material name: ");
+  Material* m = searchMaterialByName(name);
+  if (m == NULL) {
+    cout << "Material not found.\n";
+  } else {
+    cout << "ID: " << m->id << " | Name: " << m->name
+        << " | Price: $" << m->price << " | Stock: " << m->stock << "\n";
+  }
+}
+
 // Sorts the materials from cheapest to most expensive, then shows them
 void sortMaterialsUI() {
   if (isMaterialListEmpty()) {
@@ -237,7 +264,7 @@ void materialsMenu() {
       case 2: deleteMaterialUI(); break;
       case 3: updateMaterialUI(); break;
       case 4: findMaterialUI(); break;
-      case 5: comingSoon(); break;          // Jana's search by name (not merged yet)
+      case 5: searchMaterialUI(); break;
       case 6: displayMaterials(); break;
       case 7: sortMaterialsUI(); break;
       case 8: restockUI(); break;
