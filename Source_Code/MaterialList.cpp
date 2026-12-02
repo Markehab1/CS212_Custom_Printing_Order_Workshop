@@ -1,54 +1,47 @@
 #include "MaterialList.h"
-#include <cmath>
-#include <cstddef>
-#include <iomanip>
 #include <iostream>
 using namespace std;
 
+MaterialNode* materialHead = nullptr;
 
-MaterialNode* materialHead = NULL;
-
-// Appends a material with a finite, nonnegative price and nonnegative stock.
-// One walk checks for a duplicate ID and finds the last node in O(n) time.
-// If the list is empty, the new node becomes the head.
 bool addMaterial(Material m) {
-  if (!isfinite(m.price) || m.price < 0 || m.stock < 0) {
+  if (m.price < 0 || m.stock < 0) {
     return false;
   }
-
-  MaterialNode* last = NULL;
-  for (MaterialNode* current = materialHead; current != NULL; current = current->next) {
+//-------------------------------------------------------//
+  MaterialNode* last = nullptr;
+  MaterialNode* current = materialHead;
+  while (current != nullptr) {
     if (current->data.id == m.id) {
       return false;
     }
     last = current;
+    current = current->next;
   }
-
-  MaterialNode* node = new MaterialNode{m, NULL};
-  if (last == NULL) {
+//-------------------------------------------------------//
+  MaterialNode* node = new MaterialNode{m, nullptr};
+  if (last == nullptr) {
     materialHead = node;
   } else {
     last->next = node;
   }
   return true;
 }
-
-// Looks for the ID in O(n) time while keeping track of the previous node.
-// Updates the head or the previous node's next pointer, then frees the node.
-// Returns false if the ID is missing.
+//-------------------------------------------------------//
 bool deleteMaterial(int id) {
-  MaterialNode* previous = NULL;
+  MaterialNode* previous = nullptr;
   MaterialNode* current = materialHead;
-  while (current != NULL && current->data.id != id) {
+  while (current != nullptr && current->data.id != id) {
     previous = current;
     current = current->next;
   }
 
-  if (current == NULL) {
+  if (current == nullptr) {
     return false;
   }
 
-  if (previous == NULL) {
+  // keep the rest of the list connected before deleting this node.
+  if (previous == nullptr) {
     materialHead = current->next;
   } else {
     previous->next = current->next;
@@ -56,80 +49,65 @@ bool deleteMaterial(int id) {
   delete current;
   return true;
 }
-
-// Follows the next pointers from the head to search for the ID in O(n) time.
-// Returns the address of the stored record, or NULL if the ID is missing.
+//-------------------------------------------------------//
 Material* findMaterial(int id) {
-  for (MaterialNode* current = materialHead; current != NULL; current = current->next) {
+  MaterialNode* current = materialHead;
+  while (current != nullptr) {
     if (current->data.id == id) {
       return &current->data;
     }
+    current = current->next;
   }
-  return NULL;
+  return nullptr;
 }
-
-// Checks the new price and stock, then looks up the material by ID.
-// Changes only those two fields and returns false if either check fails.
-// The lookup takes O(n) time in the worst case.
-bool updateMaterial(int id, double newPrice, int newStock) {
-  if (!isfinite(newPrice) || newPrice < 0 || newStock < 0) {
+//-------------------------------------------------------//
+bool updateMaterial(int id, double price, int stock) {
+  if (price < 0 || stock < 0) {
     return false;
   }
 
   Material* material = findMaterial(id);
-  if (material == NULL) {
+  if (material == nullptr) {
     return false;
   }
 
-  material->price = newPrice;
-  material->stock = newStock;
+  material->price = price;
+  material->stock = stock;
   return true;
 }
-
-// Prints an empty-list message or shows the ID, name, price, and stock of each material.
-// Visits each node once and displays prices to two decimal places.
-// Restores cout's flags and precision after printing the table.
+//-------------------------------------------------------//
 void displayMaterials() {
   if (isMaterialListEmpty()) {
-    cout << "No materials\n";
+    cout << "No materials" << endl;
     return;
   }
 
-  const int idWidth = 11;
-  const int nameWidth = 22;
-  const int priceWidth = 12;
-  const int stockWidth = 10;
-  const ios::fmtflags previousFlags = cout.flags();
-  const streamsize previousPrecision = cout.precision();
+  string line = "----------------------------------------";
+  cout << "ID | Name | Price | Stock" << endl;
+  cout << line << endl;
 
-  cout << right << setw(idWidth) << "ID" << " | "
-       << left << setw(nameWidth) << "Name" << " | "
-       << right << setw(priceWidth) << "Price" << " | "
-       << setw(stockWidth) << "Stock" << '\n';
-
-  cout << fixed << setprecision(2);
-  for (const MaterialNode* current = materialHead; current != NULL; current = current->next) {
-    const Material& material = current->data;
-    cout << right << setw(idWidth) << material.id << " | "
-         << left << setw(nameWidth) << material.name << " | "
-         << right << setw(priceWidth) << material.price << " | "
-         << setw(stockWidth) << material.stock << '\n';
+  MaterialNode* current = materialHead;
+  while (current != nullptr) {
+    cout << current->data.id << " | "
+         << current->data.name << " | "
+         << current->data.price << " | "
+         << current->data.stock << endl;
+    current = current->next;
   }
 
-  cout.flags(previousFlags);
-  cout.precision(previousPrecision);
+  cout << line << endl;
 }
-
-// Counts one material per node by walking from the head to NULL in O(n) time.
+//-------------------------------------------------------//
 int countMaterials() {
   int count = 0;
-  for (const MaterialNode* current = materialHead; current != NULL; current = current->next) {
+  const MaterialNode* current = materialHead;
+  while (current != nullptr) {
     ++count;
+    current = current->next;
   }
   return count;
 }
-
-// Checks whether the head is NULL in O(1) time.
 bool isMaterialListEmpty() {
-  return materialHead == NULL;
+  return materialHead == nullptr;
 }
+//------------------------------------------------------//
