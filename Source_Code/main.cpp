@@ -86,13 +86,6 @@ bool hasLetter(string text) {
   return false;
 }
 
-
-
-void comingSoon() {
-  cout << "Coming soon...\n";
-}
-
-
 // ================= Sample data =================
 
 // Adds a few materials at startup so the demo is ready right away
@@ -100,6 +93,12 @@ void loadSampleData() {
   addMaterial({1, "T-Shirt", 150, 40});
   addMaterial({2, "Mug", 80, 25});        // low stock, for Scenario B
   addMaterial({3, "Paper", 5, 500});
+
+  // Two orders waiting on the production line
+  insertOrder({101, "Ahmed", 1, 10, "Logo A", "Pending"});
+  enqueueOrder(101);
+  insertOrder({102, "Sara", 2, 30, "Birthday photo", "Pending"});   // needs 30 mugs, only 25 in stock
+  enqueueOrder(102);
 }
 
 
@@ -122,10 +121,10 @@ void addMaterialUI() {
   }
 
   m.price = readDouble("Price: ");
-while (m.price <= 0 || m.price > 10000) {
-  cout << "Price must be more than 0 and up to 10000.\n";
-  m.price = readDouble("Price: ");
-}
+  while (m.price <= 0 || m.price > 10000) {
+    cout << "Price must be more than 0 and up to 10000.\n";
+    m.price = readDouble("Price: ");
+  }
 
   m.stock = readInt("Stock: ");
   while (m.stock < 0) {
@@ -241,12 +240,186 @@ void restockUI() {
   cout << "New stock of " << m->name << ": " << m->stock << "\n";
 }
 
+
+
+
+// ================= Orders actions =================
+
+// Prints one order's details
+void printOrder(Order* o) {
+  cout << "Order #" << o->orderId << " | Customer: " << o->customer
+       << " | Material: " << o->materialId << " | Qty: " << o->qty
+       << " | Design: " << o->design << " | Status: " << o->status << "\n";
+}
+
+// Creates a new order: saves it in the BST and adds its ID to the production queue
+void placeOrderUI() {
+  if (isMaterialListEmpty()) {
+    cout << "Add a material first.\n";
+    return;
+  }
+  if (isQueueFull()) {
+    cout << "The production line is full (50 orders). Produce some orders first.\n";
+    return;
+  }
+
+  Order o;
+
+  o.orderId = readInt("Order ID: ");
+  while (o.orderId <= 0 || o.orderId > 100000 || searchOrder(o.orderId) != NULL) {
+    if (o.orderId <= 0 || o.orderId > 100000) {
+      cout << "Order ID must be between 1 and 100000.\n";
+    } else {
+      cout << "This order ID already exists.\n";
+    }
+    o.orderId = readInt("Order ID: ");
+  }
+
+  o.customer = readText("Customer name: ");
+  while (!hasLetter(o.customer)) {
+    cout << "Name must contain letters.\n";
+    o.customer = readText("Customer name: ");
+  }
+
+  o.materialId = readInt("Material ID: ");
+  while (findMaterial(o.materialId) == NULL) {
+    cout << "Material not found.\n";
+    o.materialId = readInt("Material ID: ");
+  }
+
+  o.qty = readInt("Quantity: ");
+  while (o.qty <= 0) {
+    cout << "Quantity must be more than 0.\n";
+    o.qty = readInt("Quantity: ");
+  }
+
+  o.design = readText("Design: ");
+  o.status = "Pending";
+
+  insertOrder(o);            // BST: store the order
+  enqueueOrder(o.orderId);   // Queue: wait for production
+  cout << "Order placed successfully.\n";
+}
+
+// Shows one order by its ID
+void findOrderUI() {
+  int id = readInt("Order ID: ");
+  Order* o = searchOrder(id);
+  if (o == NULL) {
+    cout << "Order not found.\n";
+  } else {
+    printOrder(o);
+  }
+}
+
+// Changes an order's design and saves the old one in the stack so it can be undone
+void changeDesignUI() {
+  int id = readInt("Order ID: ");
+  Order* o = searchOrder(id);                 // BST: find the order
+  if (o == NULL) {
+    cout << "Order not found.\n";
+    return;
+  }
+  if (o->status == "Done") {
+    cout << "This order is already produced, its design can't be changed.\n";
+    return;
+  }
+
+  cout << "Current design: " << o->design << "\n";
+  string newDesign = readText("New design: ");
+
+  Revision r;                                 // save the OLD design first
+  r.orderId = id;
+  r.oldDesign = o->design;
+  if (!pushRevision(r)) {                     // Stack: push
+    cout << "Revision history is full, the design was not changed.\n";
+    return;
+  }
+
+  o->design = newDesign;                      // now change it in the BST
+  cout << "Design changed. You can undo this from option 4.\n";
+}
+
+// Restores the last design change (Last In, First Out)
+void undoDesignUI() {
+  if (isStackEmpty()) {
+    cout << "Nothing to undo.\n";
+    return;
+  }
+
+  Revision r;
+  peekRevision(r);                            // Stack: look at the newest change
+
+  Order* o = searchOrder(r.orderId);          // BST: find its order
+  if (o != NULL && o->status == "Done") {
+    cout << "Order " << r.orderId << " is already produced, the change can't be undone.\n";
+    return;
+  }
+
+  popRevision(r);                             // Stack: remove the newest change
+  if (o == NULL) {
+    cout << "Order " << r.orderId << " was deleted, the change was removed from the history.\n";
+    return;
+  }
+
+  o->design = r.oldDesign;                    // put the old design back
+  cout << "Undo done. Order " << o->orderId
+      << " design is back to: " << o->design << "\n";
+}
+
+// Deletes an order from the BST
+void deleteOrderUI() {
+  int id = readInt("Order ID to delete: ");
+  if (deleteOrder(id)) {
+    cout << "Order deleted.\n";
+  } else {
+    cout << "Order not found.\n";
+  }
+}
+
+// ================= Production actions =================
 // Shows the order IDs waiting on the production line (first in line first)
 void showWaitingOrdersUI() {
   displayQueue();
   if (!isQueueEmpty()) {
     cout << "Total waiting: " << queueSize() << "\n";
   }
+}
+
+// Produces the first order in the queue if there is enough stock
+void produceNextUI() {
+  if (isQueueEmpty()) {
+    cout << "No orders waiting.\n";
+    return;
+  }
+
+  int id = frontOrder();                      // Queue: first order in line
+  Order* o = searchOrder(id);                 // BST: its details
+  if (o == NULL) {                            // it was deleted after it was placed
+    dequeueOrder();
+    cout << "Order " << id << " was deleted, so it was skipped.\n";
+    return;
+  }
+
+  Material* m = findMaterial(o->materialId);  // Linked List: its material
+  if (m == NULL) {
+    cout << "Material " << o->materialId << " no longer exists. "
+        << "Add it again or delete order " << id << ".\n";
+    return;
+  }
+
+  if (m->stock < o->qty) {                    // Scenario B: not enough stock
+    cout << "Not enough stock for order " << id << ": needs " << o->qty
+        << " " << m->name << ", only " << m->stock << " left.\n";
+    cout << "The order stays first in line. Restock the material and try again.\n";
+    return;
+  }
+
+  m->stock -= o->qty;                         // use the material
+  dequeueOrder();                             // Queue: remove from the line
+  o->status = "Done";                         // BST: mark as produced
+  cout << "Order " << id << " produced. " << m->name
+      << " stock left: " << m->stock << "\n";
 }
 
 // ================= Sub-menus =================
@@ -300,11 +473,11 @@ void ordersMenu() {
     choice = readInt("Choose: ");
 
     switch (choice) {
-      case 1: comingSoon(); break;
-      case 2: comingSoon(); break;
-      case 3: comingSoon(); break;
-      case 4: comingSoon(); break;
-      case 5: comingSoon(); break;
+      case 1: placeOrderUI(); break;
+      case 2: findOrderUI(); break;
+      case 3: changeDesignUI(); break;
+      case 4: undoDesignUI(); break;
+      case 5: deleteOrderUI(); break;
       case 0: break;
       default: cout << "Invalid choice, try again.\n";
     }
@@ -326,7 +499,7 @@ void productionMenu() {
     choice = readInt("Choose: ");
 
     switch (choice) {
-      case 1: comingSoon(); break;
+      case 1: produceNextUI(); break;
       case 2: showWaitingOrdersUI(); break;
       case 0: break;
       default: cout << "Invalid choice, try again.\n";
@@ -351,10 +524,10 @@ void reportsMenu() {
     choice = readInt("Choose: ");
 
     switch (choice) {
-      case 1: comingSoon(); break;
-      case 2: comingSoon(); break;
-      case 3: comingSoon(); break;
-      case 4: comingSoon(); break;
+      case 1: inorderOrders(); break;
+      case 2: preorderOrders(); break;
+      case 3: postorderOrders(); break;
+      case 4: displayRevisions(); break;
       case 0: break;
       default: cout << "Invalid choice, try again.\n";
     }
