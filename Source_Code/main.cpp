@@ -13,7 +13,7 @@ using namespace std;
 
 // ================= Input helpers =================
 
-// keeps asking the user untill the the user types the correct input (number)
+// keeps asking the user untill the user types the correct input (number)
 int readInt(string prompt) {
   while (true){
     cout << prompt;
@@ -37,7 +37,7 @@ int readInt(string prompt) {
   }
 }
 
-// Chcks if the input contains more than one dot or if it contains any nondigit character (except the dot)
+// keeps asking the user until they type a valid number (it can have one dot like 150.75) and returns it as a double
 double readDouble(string prompt) {
   while(true){
     cout << prompt;
