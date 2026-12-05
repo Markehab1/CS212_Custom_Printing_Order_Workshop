@@ -13,39 +13,75 @@ using namespace std;
 
 // ================= Input helpers =================
 
-// Keeps asking until the user types a whole number
+// keeps asking the user untill the the user types the correct input (number)
 int readInt(string prompt) {
-  int value;
-  while (true) {
+  while (true){
     cout << prompt;
-    cin >> value;
-    if (cin.fail() || cin.peek() != '\n') {
-      cin.clear();                                          // clear the error
-      cin.ignore(numeric_limits<streamsize>::max(), '\n');  // throw away the bad line
-      cout << "Invalid input, please enter a number.\n";
+    string input;
+    cin >> input;
+    bool isValid = true;
+    for (int i = 0; i < input.length(); i++){
+      if (input[i] < '0' || input[i] > '9') {
+      isValid = false;}
+    }
+    if (isValid == false) {
+      cout << "Wrong input, please enter a number" << endl; 
     } else {
-      cin.ignore(numeric_limits<streamsize>::max(), '\n');
+      int value = 0;
+      for (int i = 0; i < input.length(); i++) {
+        value = value * 10 + (input[i] - '0');
+        
+      }
       return value;
     }
   }
 }
 
-// Same idea, for prices
+// Chcks if the input contains more than one dot or if it contains any nondigit character (except the dot)
 double readDouble(string prompt) {
-  double value;
-  while (true) {
+  while(true){
     cout << prompt;
-    cin >> value;
-    if (cin.fail() || cin.peek() != '\n') {
-      cin.clear();
-      cin.ignore(numeric_limits<streamsize>::max(), '\n');
-      cout << "Invalid input, please enter a number.\n";
+    string input;
+    cin >> input;
+    bool isValid = true;
+    int dotCount = 0;
+    for (int i = 0; i < input.length(); i++){
+      if(input[i] == '.') {
+        dotCount++;
+      } else if (input[i] < '0' || input[i] > '9') {
+        isValid = false;
+      }
+    }
+    if (dotCount > 1) {
+      isValid = false;
+    } else if (input == ".") {
+      isValid = false;
+    }
+    if (isValid == false) {
+      cout << "Wrong input, Enter a number please" << endl;
     } else {
-      cin.ignore(numeric_limits<streamsize>::max(), '\n');
+      double value = 0 ;
+      bool afterPoint = false;
+      double divider = 10;
+      for (int i = 0 ; i < input.length(); i++) {
+        if (input[i] == '.') {
+          afterPoint = true;
+        } else {
+          if (afterPoint == false) {
+            value = value * 10 + (input[i] - '0');
+          } else {
+            value = value + (input[i] - '0') / divider;
+            divider *= 10;
+          }
+        }
+      }
       return value;
     }
   }
 }
+
+
+
 
 // Reads a full line (so "Logo A" with a space works)
 string readText(string prompt) {
