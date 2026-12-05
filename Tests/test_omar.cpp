@@ -1,9 +1,10 @@
 // test_omar.cpp - tests for OrderBST.cpp
-// Compile together with OrderBST.cpp (Models.h and OrderBST.h in the same folder).
+// Compile from the project folder:
+// g++ Tests/test_omar.cpp Source_Code/OrderBST.cpp -o omar_test.exe
 
 #include <iostream>
-#include "Models.h"
-#include "OrderBST.h"
+#include "../Source_Code/Models.h"
+#include "../Source_Code/OrderBST.h"
 using namespace std;
 
 Order makeOrder(int id, string customer) {
