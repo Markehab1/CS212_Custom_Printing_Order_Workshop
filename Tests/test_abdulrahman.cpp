@@ -22,16 +22,6 @@ void check(bool result, string message)
   }
 }
 
-Material makeMaterial(int id, string name, double price, int stock)
-{
-  Material material;
-  material.id = id;
-  material.name = name;
-  material.price = price;
-  material.stock = stock;
-  return material;
-}
-
 void clearTestList()
 {
   while (materialHead != NULL)
@@ -48,10 +38,7 @@ void loadTestList(Material materials[], int count)
   clearTestList();
   for (int i = count - 1; i >= 0; i--)
   {
-    MaterialNode *node = new MaterialNode;
-    node->data = materials[i];
-    node->next = materialHead;
-    materialHead = node;
+    materialHead = new MaterialNode{materials[i], materialHead};
   }
 }
 
@@ -78,13 +65,11 @@ bool listMatches(Material expected[], int count)
 
 int main()
 {
-  Material canvas = makeMaterial(10, "Canvas", 15.75, 7);
-  Material paper = makeMaterial(20, "Paper", 3.25, 38);
-  Material cotton = makeMaterial(30, "Cotton", 11.50, 14);
-  Material vinyl = makeMaterial(40, "Vinyl", 21.90, 0);
-  Material sample = makeMaterial(50, "Sample", 0.0, 0);
-  Material swatch = makeMaterial(60, "Swatch", 0.0, 2);
-
+  Material canvas{10, "Canvas", 15.75,7};
+  Material paper{20, "Paper",   3.25,38};
+  Material cotton{30, "Cotton", 11.50,14};
+  Material vinyl{40, "Vinyl",   21.90,0};
+  Material sample{50, "Sample",  0.0,0};
   Material one[] = {canvas};
   Material two[] = {canvas, paper};
   Material three[] = {canvas, paper, cotton};
@@ -93,8 +78,6 @@ int main()
   check(isMaterialListEmpty() && countMaterials() == 0, "New list is empty");
   check(findMaterial(10) == NULL, "Find returns NULL on an empty list");
   check(!deleteMaterial(10), "Delete returns false on an empty list");
-  sortMaterialsByPrice();
-  check(isMaterialListEmpty(), "Sort leaves an empty list empty");
 
   cout << "\nEmpty display (expected: There Is No Materials To Display)" << endl;
   displayMaterials();
@@ -109,18 +92,18 @@ int main()
   check(!isMaterialListEmpty() && countMaterials() == 2, "Count returns two materials");
   check(sameMaterial(findMaterial(20), paper), "Find returns the correct record");
   check(findMaterial(999) == NULL, "Find returns NULL for a missing ID");
-  check(!addMaterial(makeMaterial(10, "Duplicate", 2.0, 1)) && listMatches(two, 2),
+  check(!addMaterial({10, "Duplicate", 2.0, 1}) && listMatches(two, 2),
         "Add rejects a duplicate ID");
   loadTestList(two, 2);
-  check(!addMaterial(makeMaterial(70, "Invalid", -1.0, 1)) && listMatches(two, 2),
+  check(!addMaterial({70, "Invalid", -1.0, 1}) && listMatches(two, 2),
         "Add rejects a negative price");
   loadTestList(two, 2);
-  check(!addMaterial(makeMaterial(70, "Invalid", 1.0, -1)) && listMatches(two, 2),
+  check(!addMaterial({70, "Invalid", 1.0, -1}) && listMatches(two, 2),
         "Add rejects negative stock");
 
   // NAN represents a value that is not a number.
   loadTestList(two, 2);
-  check(!addMaterial(makeMaterial(70, "Invalid", NAN, 1)) && listMatches(two, 2),
+  check(!addMaterial({70, "Invalid", NAN, 1}) && listMatches(two, 2),
         "Add rejects NaN");
   clearTestList();
   check(addMaterial(sample) && sameMaterial(findMaterial(50), sample),
@@ -128,12 +111,12 @@ int main()
 
   // Update.
   loadTestList(two, 2);
-  Material updated[] = {makeMaterial(10, "Canvas", 18.25, 12), paper};
+  Material updated[] = {{10, "Canvas", 18.25, 12}, paper};
   check(updateMaterial(10, 18.25, 12) && listMatches(updated, 2),
         "Update changes only the selected price and stock");
 
   loadTestList(two, 2);
-  Material zeroPrice[] = {makeMaterial(10, "Canvas", 0.0, 0), paper};
+  Material zeroPrice[] = {{10, "Canvas", 0.0, 0}, paper};
   check(updateMaterial(10, 0.0, 0) && listMatches(zeroPrice, 2),
         "Update accepts zero price and stock");
   loadTestList(two, 2);
@@ -162,23 +145,50 @@ int main()
   check(deleteMaterial(10) && isMaterialListEmpty() && countMaterials() == 0,
         "Delete removes the only node");
 
-  // Sort. Compare all fields so that a price stays with its material.
-  loadTestList(one, 1);
-  sortMaterialsByPrice();
-  check(listMatches(one, 1), "Sort preserves a one-item list");
   Material mixed[] = {canvas, vinyl, paper, cotton};
   Material sorted[] = {paper, cotton, canvas, vinyl};
-  loadTestList(mixed, 4);
-  sortMaterialsByPrice();
-  check(listMatches(sorted, 4), "Sort orders complete records by price");
 
-  Material equalPrices[] = {sample, paper, swatch};
-  Material tiesFirst[] = {sample, swatch, paper};
-  Material tiesSecond[] = {swatch, sample, paper};
-  loadTestList(equalPrices, 3);
-  sortMaterialsByPrice();
-  check(listMatches(tiesFirst, 3) || listMatches(tiesSecond, 3),
-        "Sort preserves both records with equal prices");
+  Material thickPaper{70, "Thick Paper", paper.price, 4};
+  Material equalPrices[] = {paper, thickPaper, sample};
+  Material stableOrder[] = {sample, paper, thickPaper};
+  Material otherOrder[] = {sample, thickPaper, paper};
+
+  struct SortTest
+  {
+    string name;
+    void (*sort)();
+    bool stable;
+  };
+
+  const SortTest sorts[] = {
+    {"Selection Sort", sortMaterialsByPrice, false},
+    {"Bubble Sort", bubbleSortMaterialsByPrice, true},
+    {"Insertion Sort", insertionSortMaterialsByPrice, true}
+  };
+
+  for (const SortTest &test : sorts)
+  {
+    clearTestList();
+    test.sort();
+    check(isMaterialListEmpty(), test.name + " handles an empty list");
+
+    loadTestList(one, 1);
+    test.sort();
+    check(listMatches(one, 1), test.name + " preserves one material");
+
+    loadTestList(mixed, 4);
+    test.sort();
+    check(listMatches(sorted, 4), test.name + " orders complete records by price");
+
+    loadTestList(equalPrices, 3);
+    test.sort();
+    bool tiesMatch = listMatches(stableOrder, 3);
+    if (!test.stable)
+    {
+      tiesMatch = tiesMatch || listMatches(otherOrder, 3);
+    }
+    check(tiesMatch, test.name + " handles equal prices");
+  }
 
   // Check the column headings, order, and price text in the output.
   loadTestList(sorted, 4);
