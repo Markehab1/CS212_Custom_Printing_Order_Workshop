@@ -80,6 +80,20 @@ if(result != NULL){
 else{
     cout << "Material not found" << endl;
 }
+// Test 8: searching for the last material in the linked list
+first->next = second;
+second->next = third;
+third->next = NULL;
+materialHead = first;
+
+result = searchMaterialByName("Wood");
+
+if(result != NULL){
+    cout << "Material found: " << result->name << endl;
+}
+else{
+    cout << "Material not found" << endl;
+}
 // Release the allocated memory
 delete first;
 delete second;
