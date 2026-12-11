@@ -1,8 +1,5 @@
 #include <iostream>
 #include <string>
-#include <limits>
-#include <cstdlib>   // for system()
-#include <cctype>    // for isalpha()
 #include "MaterialList.h"
 #include "Sorting.h"
 #include "Search.h"
@@ -11,93 +8,105 @@
 #include "OrderBST.h"
 using namespace std;
 
-// ================= Input helpers =================
+// ========================== Inputs Validation =========================================
 
-// Keeps asking until the user types a whole number
+// keeps asking the user until the user types the correct input (number)
 int readInt(string prompt) {
-  int value;
-  while (true) {
+  while (true){
     cout << prompt;
-    cin >> value;
-    if (cin.fail() || cin.peek() != '\n') {
-      cin.clear();                                          // clear the error
-      cin.ignore(numeric_limits<streamsize>::max(), '\n');  // throw away the bad line
-      cout << "Invalid input, please enter a number.\n";
+    string input;
+    cin >> input;
+    bool isValid = true;
+    for (int i = 0; i < input.length(); i++){
+      if (input[i] < '0' || input[i] > '9') {
+      isValid = false;}
+    }
+    if (isValid == false) {
+      cout << "Wrong input, please enter a number" << endl; 
     } else {
-      cin.ignore(numeric_limits<streamsize>::max(), '\n');
+      int value = 0;
+      for (int i = 0; i < input.length(); i++) {
+        value = value * 10 + (input[i] - '0');
+        
+      }
       return value;
     }
   }
 }
 
-// Same idea, for prices
+// keeps asking the user until they type a valid number (it can have one dot like 150.75) and returns it as a double
 double readDouble(string prompt) {
-  double value;
-  while (true) {
+  while(true){
     cout << prompt;
-    cin >> value;
-    if (cin.fail() || cin.peek() != '\n') {
-      cin.clear();
-      cin.ignore(numeric_limits<streamsize>::max(), '\n');
-      cout << "Invalid input, please enter a number.\n";
+    string input;
+    cin >> input;
+    bool isValid = true;
+    int dotCount = 0;
+    for (int i = 0; i < input.length(); i++){
+      if(input[i] == '.') {
+        dotCount++;
+      } else if (input[i] < '0' || input[i] > '9') {
+        isValid = false;
+      }
+    }
+    if (dotCount > 1) {
+      isValid = false;
+    } else if (input == ".") {
+      isValid = false;
+    }
+    if (isValid == false) {
+      cout << "Wrong input, Enter a number please" << endl;
     } else {
-      cin.ignore(numeric_limits<streamsize>::max(), '\n');
+      double value = 0 ;
+      bool afterPoint = false;
+      double divider = 10;
+      for (int i = 0 ; i < input.length(); i++) {
+        if (input[i] == '.') {
+          afterPoint = true;
+        } else {
+          if (afterPoint == false) {
+            value = value * 10 + (input[i] - '0');
+          } else {
+            value = value + (input[i] - '0') / divider;
+            divider *= 10;
+          }
+        }
+      }
       return value;
     }
   }
 }
 
-// Reads a full line (so "Logo A" with a space works)
+// Reads The User Input as a string (The Name must be one word) (e.g. Logo_A)
 string readText(string prompt) {
+  cout << prompt;
   string text;
-  while (true) {
-    cout << prompt;
-    getline(cin, text);
-    if (text != "") {
-      return text;
-    }
-    cout << "This field can't be empty.\n";
-  }
+  cin >> text;
+  return text;
 }
 
-// Clears the console window
-void clearScreen() {
-#ifdef _WIN32
-  system("cls");      // Windows
-#else
-  system("clear");    // Mac / Linux
-#endif
-}
-
-// Waits so the user can read the result before the screen clears
-void pauseScreen() {
-  cout << "\nPress Enter to continue...";
-  string dummy;
-  getline(cin, dummy);
-}
-
-// Returns true if the text has at least one letter (so "43" is not a valid name)
+// Returns true if the text has at least one letter (so 123 is not a valid name)
 bool hasLetter(string text) {
   for (int i = 0; i < text.length(); i++) {
-    if (isalpha(text[i])) {
+    if ((text[i] >= 'a' && text[i] <= 'z') || (text[i] >= 'A' && text[i] <= 'Z')) {
       return true;
     }
   }
   return false;
 }
 
-// ================= Sample data =================
+// ================= Sample data ======================
 
-// Adds a few materials at startup so the demo is ready right away
+// Added some materials for the demo
 void loadSampleData() {
   addMaterial({1, "T-Shirt", 150, 40});
-  addMaterial({2, "Mug", 80, 25});        // low stock, for Scenario B
+  addMaterial({2, "Mug", 80, 25});
   addMaterial({3, "Paper", 5, 500});
 
-  // Two orders waiting on the production line
-  insertOrder({101, "Ahmed", 1, 10, "Logo A", "Pending"});
+  // Added Two orders for the demo
+  insertOrder({101, "Ahmed", 1, 10, "Logo_A", "Pending"});
   enqueueOrder(101);
-  insertOrder({102, "Sara", 2, 30, "Birthday photo", "Pending"});   // needs 30 mugs, only 25 in stock
+  insertOrder({102, "Sara", 2, 30, "BirthdayPhoto", "Pending"});
   enqueueOrder(102);
 }
 
@@ -427,7 +436,7 @@ void produceNextUI() {
 void materialsMenu() {
   int choice;
   do {
-    clearScreen();
+    cout << endl;
     cout << "----- Materials -----\n";
     cout << "1. Add material\n";
     cout << "2. Delete material\n";
@@ -437,9 +446,8 @@ void materialsMenu() {
     cout << "6. Show all materials\n";
     cout << "7. Sort materials by price\n";
     cout << "8. Restock material\n";
-    cout << "0. Back\n";
-    choice = readInt("Choose: ");
-
+    cout << "0. Back\n" << "\n";
+    choice = readInt("Choose an option: ");
     switch (choice) {
       case 1: addMaterialUI(); break;
       case 2: deleteMaterialUI(); break;
@@ -452,17 +460,13 @@ void materialsMenu() {
       case 0: break;
       default: cout << "Invalid choice, try again.\n";
     }
-
-    if (choice != 0) {
-      pauseScreen();
-    }
   } while (choice != 0);
 }
 
 void ordersMenu() {
   int choice;
   do {
-    clearScreen();
+    cout << endl;
     cout << "----- Orders -----\n";
     cout << "1. Place order\n";
     cout << "2. Find order by ID\n";
@@ -470,8 +474,7 @@ void ordersMenu() {
     cout << "4. Undo last design change\n";
     cout << "5. Delete order\n";
     cout << "0. Back\n";
-    choice = readInt("Choose: ");
-
+    choice = readInt("Choose an option: ");
     switch (choice) {
       case 1: placeOrderUI(); break;
       case 2: findOrderUI(); break;
@@ -481,32 +484,23 @@ void ordersMenu() {
       case 0: break;
       default: cout << "Invalid choice, try again.\n";
     }
-
-    if (choice != 0) {
-      pauseScreen();
-    }
   } while (choice != 0);
 }
 
 void productionMenu() {
   int choice;
   do {
-    clearScreen();
+    cout << endl;
     cout << "----- Production -----\n";
     cout << "1. Produce next order\n";
     cout << "2. Show waiting orders\n";
     cout << "0. Back\n";
-    choice = readInt("Choose: ");
-
+    choice = readInt("Choose an option: ");
     switch (choice) {
       case 1: produceNextUI(); break;
       case 2: showWaitingOrdersUI(); break;
       case 0: break;
       default: cout << "Invalid choice, try again.\n";
-    }
-
-    if (choice != 0) {
-      pauseScreen();
     }
   } while (choice != 0);
 }
@@ -514,15 +508,14 @@ void productionMenu() {
 void reportsMenu() {
   int choice;
   do {
-    clearScreen();
+    cout << endl;
     cout << "----- Reports -----\n";
     cout << "1. All orders (inorder - sorted by ID)\n";
     cout << "2. All orders (preorder)\n";
     cout << "3. All orders (postorder)\n";
     cout << "4. Design revision history\n";
     cout << "0. Back\n";
-    choice = readInt("Choose: ");
-
+    choice = readInt("Choose an option: ");
     switch (choice) {
       case 1: inorderOrders(); break;
       case 2: preorderOrders(); break;
@@ -530,10 +523,6 @@ void reportsMenu() {
       case 4: displayRevisions(); break;
       case 0: break;
       default: cout << "Invalid choice, try again.\n";
-    }
-
-    if (choice != 0) {
-      pauseScreen();
     }
   } while (choice != 0);
 }
@@ -544,26 +533,23 @@ int main() {
   loadSampleData();
   int choice;
   do {
-    clearScreen();
-    cout << "===== Custom Printing Order Workshop =====\n";
+    cout << endl;
+    cout << "======== Custom Printing Order Workshop ========\n";
     cout << "1. Materials\n";
     cout << "2. Orders\n";
     cout << "3. Production\n";
     cout << "4. Reports\n";
     cout << "0. Exit\n";
-    choice = readInt("Choose: ");
-
+    choice = readInt("Choose an option: ");
     switch (choice) {
       case 1: materialsMenu(); break;
       case 2: ordersMenu(); break;
       case 3: productionMenu(); break;
       case 4: reportsMenu(); break;
-      case 0: cout << "Goodbye!\n"; break;
+      case 0: cout << "ByeBye :)\n"; break;
       default:
         cout << "Invalid choice, try again.\n";
-        pauseScreen();
     }
   } while (choice != 0);
-
   return 0;
 }
