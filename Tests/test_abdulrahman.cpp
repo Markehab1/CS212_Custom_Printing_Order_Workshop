@@ -1,4 +1,4 @@
-#include <iostream>
+  #include <iostream>
 #include <string>
 #include <cmath>
 #include "MaterialList.h"
@@ -32,7 +32,6 @@ void clearTestList()
   }
 }
 
-// Build the starting list without calling the function being tested.
 void loadTestList(Material materials[], int count)
 {
   clearTestList();
@@ -74,7 +73,6 @@ int main()
   Material two[] = {canvas, paper};
   Material three[] = {canvas, paper, cotton};
 
-  // Empty list.
   check(isMaterialListEmpty() && countMaterials() == 0, "New list is empty");
   check(findMaterial(10) == NULL, "Find returns NULL on an empty list");
   check(!deleteMaterial(10), "Delete returns false on an empty list");
@@ -83,7 +81,6 @@ int main()
   displayMaterials();
   cout << endl;
 
-  // Add and find.
   check(addMaterial(canvas) && listMatches(one, 1), "Add creates the first node");
   loadTestList(one, 1);
   check(addMaterial(paper) && listMatches(two, 2), "Add appends at the end");
@@ -101,7 +98,6 @@ int main()
   check(!addMaterial({70, "Invalid", 1.0, -1}) && listMatches(two, 2),
         "Add rejects negative stock");
 
-  // NAN represents a value that is not a number.
   loadTestList(two, 2);
   check(!addMaterial({70, "Invalid", NAN, 1}) && listMatches(two, 2),
         "Add rejects NaN");
@@ -109,7 +105,6 @@ int main()
   check(addMaterial(sample) && sameMaterial(findMaterial(50), sample),
         "Add accepts zero price and stock");
 
-  // Update.
   loadTestList(two, 2);
   Material updated[] = {{10, "Canvas", 18.25, 12}, paper};
   check(updateMaterial(10, 18.25, 12) && listMatches(updated, 2),
@@ -126,11 +121,9 @@ int main()
   loadTestList(two, 2);
   check(!updateMaterial(10, 2.0, -1) && listMatches(two, 2), "Update rejects negative stock");
 
-  // INFINITY represents positive infinity.
   loadTestList(two, 2);
   check(!updateMaterial(10, INFINITY, 1) && listMatches(two, 2), "Update rejects infinity");
 
-  // Delete. Reset the list before each case.
   loadTestList(three, 3);
   check(!deleteMaterial(999) && listMatches(three, 3), "Delete rejects a missing ID");
   loadTestList(three, 3);
@@ -147,7 +140,6 @@ int main()
 
   Material mixed[] = {canvas, vinyl, paper, cotton};
   Material sorted[] = {paper, cotton, canvas, vinyl};
-
   Material thickPaper{70, "Thick Paper", paper.price, 4};
   Material equalPrices[] = {paper, thickPaper, sample};
   Material stableOrder[] = {sample, paper, thickPaper};
@@ -190,7 +182,6 @@ int main()
     check(tiesMatch, test.name + " handles equal prices");
   }
 
-  // Check the column headings, order, and price text in the output.
   loadTestList(sorted, 4);
   cout << "\nTable display (expected prices: 3.25, 11.5, 15.75, 21.9)" << endl;
   displayMaterials();
