@@ -22,7 +22,7 @@ int readInt(string prompt) {
       isValid = false;}
     }
     if (isValid == false) {
-      cout << "Wrong input, please enter a number" << endl; 
+      cout << "Wrong input, please enter a number" << endl;
     } else {
       int value = 0;
       for (int i = 0; i < input.length(); i++) {
@@ -207,15 +207,25 @@ void findMaterialUI() {
 }
 
 // Finds a material by its name (not case-sensitive)
-void searchMaterialUI() {
-  string name = readText("Material name: ");
-  Material* m = searchMaterialByName(name);
-  if (m == NULL) {
-    cout << "Material not found.\n";
-  } else {
-    cout << "ID: " << m->id << " | Name: " << m->name
-        << " | Price: $" << m->price << " | Stock: " << m->stock << "\n";
-  }
+void searchMaterialUI()
+{
+    string name = readText("Enter material name: ");
+
+
+    Material* result = searchMaterialByName(name);
+
+    if (result != NULL)
+    {
+        cout << "Material found!" << endl;
+        cout << "ID: " << result->id << endl;
+        cout << "Name: " << result->name << endl;
+        cout << "Price: " << result->price << endl;
+        cout << "Stock: " << result->stock << endl;
+    }
+    else
+    {
+        cout << "Material not found." << endl;
+    }
 }
 
 // Sorts the materials from cheapest to most expensive, then shows them
