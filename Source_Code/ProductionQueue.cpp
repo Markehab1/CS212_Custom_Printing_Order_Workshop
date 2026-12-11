@@ -32,7 +32,7 @@ bool enqueueOrder(int orderId){
 //check if full
  if (isQueueFull()){
     cout<<"Queue is overflow"<<"\n";// we cannot add more orders
-    return false;    
+    return false;
  }
 
 // if the queue is empty  this is the frist order
@@ -89,7 +89,7 @@ int dequeueOrder(){
 
   int orderId = queueArr[qFront]; // save the frist order before moving front to next position
 
-  cout<<"order "<<orderId << "removed from the production line"<<"\n";
+  cout<<"Order "<<orderId << "  removed from the production line"<<"\n";
 
   // if front and rear are the same then there was only one order in the queue
   if(qFront == qRear){
