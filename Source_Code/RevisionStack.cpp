@@ -14,8 +14,7 @@ bool isStackEmpty() {    //here we are using boolean function to check if the st
 bool isStackFull() {  //we ues the boolean function to check if the stack is full.
   return (top == STACK_SIZE - 1);  //if the top is equal to the size of the stack -1, it means that the stack is full, so it returns true, otherwise it will return false.
 }
-
-                            //the 'r' in the function is a reference to a Revision object.
+ //the 'r' in the function is a reference to a Revision object.
 bool pushRevision(Revision r) {  //here we are using the boolean function to push a revision into the stack, it takes a Revision object as an argument.
   if (isStackFull()) {  //we called the isStackFull() function  to check if the stack is full fist before pushing the new revision into the stack,if its full, it will return true, and if its empty it will return false.
     cout << "Stack is Full (Overflow)" << endl;
