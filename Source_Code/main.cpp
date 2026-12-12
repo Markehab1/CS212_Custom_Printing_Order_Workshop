@@ -22,7 +22,7 @@ int readInt(string prompt) {
       isValid = false;}
     }
     if (isValid == false) {
-      cout << "Wrong input, please enter a number" << endl; 
+      cout << "Wrong input, please enter a number" << endl;
     } else {
       int value = 0;
       for (int i = 0; i < input.length(); i++) {
@@ -255,19 +255,22 @@ void restockUI() {
 
 // Prints one order's details
 void printOrder(Order* o) {
-  cout << "Order #" << o->orderId << " | Customer: " << o->customer
-       << " | Material: " << o->materialId << " | Qty: " << o->qty
-       << " | Design: " << o->design << " | Status: " << o->status << "\n";
+  cout << "Order #" << o->orderId;
+  cout << " | Customer: " << o->customer;
+  cout << " | Material: " << o->materialId;
+  cout << " | Qty: " << o->qty;
+  cout << " | Design: " << o->design;
+  cout << " | Status: " << o->status << endl;
 }
 
 // Creates a new order: saves it in the BST and adds its ID to the production queue
 void placeOrderUI() {
   if (isMaterialListEmpty()) {
-    cout << "Add a material first.\n";
+    cout << "Add a material first." << endl;
     return;
   }
   if (isQueueFull()) {
-    cout << "The production line is full (50 orders). Produce some orders first.\n";
+    cout << "The production line is full (50 orders). Produce some orders first." << endl;
     return;
   }
 
@@ -276,28 +279,28 @@ void placeOrderUI() {
   o.orderId = readInt("Order ID: ");
   while (o.orderId <= 0 || o.orderId > 100000 || searchOrder(o.orderId) != NULL) {
     if (o.orderId <= 0 || o.orderId > 100000) {
-      cout << "Order ID must be between 1 and 100000.\n";
+      cout << "Order ID must be between 1 and 100000." << endl;
     } else {
-      cout << "This order ID already exists.\n";
+      cout << "This order ID already exists." << endl;
     }
     o.orderId = readInt("Order ID: ");
   }
 
   o.customer = readText("Customer name: ");
   while (!hasLetter(o.customer)) {
-    cout << "Name must contain letters.\n";
+    cout << "Name must contain letters." << endl;
     o.customer = readText("Customer name: ");
   }
 
   o.materialId = readInt("Material ID: ");
   while (findMaterial(o.materialId) == NULL) {
-    cout << "Material not found.\n";
+    cout << "Material not found." << endl;
     o.materialId = readInt("Material ID: ");
   }
 
   o.qty = readInt("Quantity: ");
   while (o.qty <= 0) {
-    cout << "Quantity must be more than 0.\n";
+    cout << "Quantity must be more than 0." << endl;
     o.qty = readInt("Quantity: ");
   }
 
@@ -306,7 +309,7 @@ void placeOrderUI() {
 
   insertOrder(o);            // BST: store the order
   enqueueOrder(o.orderId);   // Queue: wait for production
-  cout << "Order placed successfully.\n";
+  cout << "Order placed successfully." << endl;
 }
 
 // Shows one order by its ID
@@ -315,7 +318,8 @@ void findOrderUI() {
   Order* o = searchOrder(id);
   if (o == NULL) {
     cout << "Order not found.\n";
-  } else {
+  }
+  else {
     printOrder(o);
   }
 }
