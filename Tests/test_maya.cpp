@@ -75,7 +75,7 @@ int main() {
   cout << "Test 15 - queue is full after 50 orders: ";// Check that the queue is full
   check(isQueueFull());
 
-  cout << "Test 16 - order 51 is refused: ";// Check that adding order 51 is refused
+  cout << "Test 16 - order 999 is refused: ";// Check that adding order 51 is refused
   check(!enqueueOrder(999));
 
   cout << "Test 17 - size is 50: ";// Check that the queue size is 50
