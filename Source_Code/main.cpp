@@ -332,39 +332,51 @@ void findOrderUI() {
 
 // Changes an order's design and saves the old one in the stack so it can be undone
 void changeDesignUI() {
+  // 1) Ask for the order ID and look for it in the BST
   int id = readInt("Order ID: ");
-  Order* o = searchOrder(id);                 // BST: find the order
+  Order* o = searchOrder(id);   // pointer to the real order inside the BST (NULL if not found)
+
+  // 2) If the order doesn't exist, stop here
   if (o == NULL) {
     cout << "Order not found.\n";
     return;
   }
+
+  // 3) If the order is already produced, its design can't be changed anymore
   if (o->status == "Done") {
     cout << "This order is already produced, its design can't be changed.\n";
     return;
   }
 
+  // 4) Show the current design and ask for the new one
   cout << "Current design: " << o->design << "\n";
   string newDesign = readText("New design: ");
 
-  Revision r;                                 // save the OLD design first
-  r.orderId = id;
-  r.oldDesign = o->design;
-  if (!pushRevision(r)) {                     // Stack: push
-    cout << "Revision history is full, the design was not changed.\n";
-    return;
+  // 5) Prepare the revision (the record we will save in the stack)
+  Revision r;
+  r.orderId = id;               // which order was changed
+  r.oldDesign = o->design;      // its OLD design (saved BEFORE changing it)
+
+  // 6) Push the revision on top of the stack
+  if (!pushRevision(r)) {       // returns false when the stack is full
+    cout << "Revision history is full.\n";
+    return;                     // stop, so the design is not changed without a way to undo it
   }
 
-  o->design = newDesign;                      // now change it in the BST
-  cout << "Design changed. You can undo this from option 4.\n";
+  // 7) Only now apply the new design to the order
+  o->design = newDesign;
+  cout << "Design changed. You can undo it from option 4.\n";
 }
 
 // Restores the last design change (Last In, First Out)
 void undoDesignUI() {
+  // 1) If there are no saved changes, there is nothing to undo (Stack Underflow)
   if (isStackEmpty()) {
     cout << "Nothing to undo.\n";
     return;
   }
 
+  // 2) Pop the newest revision from the top of the stack
   Revision r;
   peekRevision(r);                            // Stack: look at the newest change
 
@@ -373,16 +385,23 @@ void undoDesignUI() {
     cout << "Order " << r.orderId << " is already produced, the change can't be undone.\n";
     return;
   }
+  popRevision(r);               // r now holds the order ID and its old design
 
-  popRevision(r);                             // Stack: remove the newest change
+  // 3) Find the order of this revision in the BST
+  Order* o = searchOrder(r.orderId);
+
+  // 4) Check the 3 possible cases
   if (o == NULL) {
-    cout << "Order " << r.orderId << " was deleted, the change was removed from the history.\n";
-    return;
+    // The order was deleted after its design was changed, so there is nothing to restore
+    cout << "Order " << r.orderId << " was deleted, nothing to restore.\n";
+  } else if (o->status == "Done") {
+    // The order was already produced, so its design must stay as it is
+    cout << "Order " << r.orderId << " is already produced, can't undo.\n";
+  } else {
+    // Normal case: put the old design back
+    o->design = r.oldDesign;
+    cout << "Undo done. Design is back to: " << o->design << "\n";
   }
-
-  o->design = r.oldDesign;                    // put the old design back
-  cout << "Undo done. Order " << o->orderId
-      << " design is back to: " << o->design << "\n";
 }
 
 // Deletes an order from the BST
