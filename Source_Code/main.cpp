@@ -265,19 +265,22 @@ void restockUI() {
 
 // Prints one order's details
 void printOrder(Order* o) {
-  cout << "Order #" << o->orderId << " | Customer: " << o->customer
-       << " | Material: " << o->materialId << " | Qty: " << o->qty
-       << " | Design: " << o->design << " | Status: " << o->status << "\n";
+  cout << "Order #" << o->orderId;
+  cout << " | Customer: " << o->customer;
+  cout << " | Material: " << o->materialId;
+  cout << " | Qty: " << o->qty;
+  cout << " | Design: " << o->design;
+  cout << " | Status: " << o->status << endl;
 }
 
 // Creates a new order: saves it in the BST and adds its ID to the production queue
 void placeOrderUI() {
   if (isMaterialListEmpty()) {
-    cout << "Add a material first.\n";
+    cout << "Add a material first." << endl;
     return;
   }
   if (isQueueFull()) {
-    cout << "The production line is full (50 orders). Produce some orders first.\n";
+    cout << "The production line is full (50 orders). Produce some orders first." << endl;
     return;
   }
 
@@ -286,28 +289,28 @@ void placeOrderUI() {
   o.orderId = readInt("Order ID: ");
   while (o.orderId <= 0 || o.orderId > 100000 || searchOrder(o.orderId) != NULL) {
     if (o.orderId <= 0 || o.orderId > 100000) {
-      cout << "Order ID must be between 1 and 100000.\n";
+      cout << "Order ID must be between 1 and 100000." << endl;
     } else {
-      cout << "This order ID already exists.\n";
+      cout << "This order ID already exists." << endl;
     }
     o.orderId = readInt("Order ID: ");
   }
 
   o.customer = readText("Customer name: ");
   while (!hasLetter(o.customer)) {
-    cout << "Name must contain letters.\n";
+    cout << "Name must contain letters." << endl;
     o.customer = readText("Customer name: ");
   }
 
   o.materialId = readInt("Material ID: ");
   while (findMaterial(o.materialId) == NULL) {
-    cout << "Material not found.\n";
+    cout << "Material not found." << endl;
     o.materialId = readInt("Material ID: ");
   }
 
   o.qty = readInt("Quantity: ");
   while (o.qty <= 0) {
-    cout << "Quantity must be more than 0.\n";
+    cout << "Quantity must be more than 0." << endl;
     o.qty = readInt("Quantity: ");
   }
 
@@ -316,7 +319,7 @@ void placeOrderUI() {
 
   insertOrder(o);            // BST: store the order
   enqueueOrder(o.orderId);   // Queue: wait for production
-  cout << "Order placed successfully.\n";
+  cout << "Order placed successfully." << endl;
 }
 
 // Shows one order by its ID
@@ -325,82 +328,61 @@ void findOrderUI() {
   Order* o = searchOrder(id);
   if (o == NULL) {
     cout << "Order not found.\n";
-  } else {
+  }
+  else {
     printOrder(o);
   }
 }
 
-// Changes an order's design and saves the old one in the stack so it can be undone
+// Changes an order's design and saves the old one in the stack
 void changeDesignUI() {
-  // 1) Ask for the order ID and look for it in the BST
   int id = readInt("Order ID: ");
-  Order* o = searchOrder(id);   // pointer to the real order inside the BST (NULL if not found)
+  Order* o = searchOrder(id);
 
-  // 2) If the order doesn't exist, stop here
   if (o == NULL) {
     cout << "Order not found.\n";
-    return;
   }
-
-  // 3) If the order is already produced, its design can't be changed anymore
-  if (o->status == "Done") {
+  else if (o->status == "Done") {
     cout << "This order is already produced, its design can't be changed.\n";
-    return;
   }
+  else {
+    cout << "Current design: " << o->design << "\n";
+    string newDesign = readText("New design: ");
 
-  // 4) Show the current design and ask for the new one
-  cout << "Current design: " << o->design << "\n";
-  string newDesign = readText("New design: ");
+    Revision r;
+    r.orderId = id;
+    r.oldDesign = o->design;
 
-  // 5) Prepare the revision (the record we will save in the stack)
-  Revision r;
-  r.orderId = id;               // which order was changed
-  r.oldDesign = o->design;      // its OLD design (saved BEFORE changing it)
-
-  // 6) Push the revision on top of the stack
-  if (!pushRevision(r)) {       // returns false when the stack is full
-    cout << "Revision history is full.\n";
-    return;                     // stop, so the design is not changed without a way to undo it
+    if (pushRevision(r)) {
+      o->design = newDesign;
+      cout << "Design changed. You can undo this from option 4.\n";
+    }
+    else {
+      cout << "Revision history is full, the design was not changed.\n";
+    }
   }
-
-  // 7) Only now apply the new design to the order
-  o->design = newDesign;
-  cout << "Design changed. You can undo it from option 4.\n";
 }
 
 // Restores the last design change (Last In, First Out)
 void undoDesignUI() {
-  // 1) If there are no saved changes, there is nothing to undo (Stack Underflow)
   if (isStackEmpty()) {
     cout << "Nothing to undo.\n";
-    return;
   }
+  else {
+    Revision r;
+    popRevision(r);
+    Order* o = searchOrder(r.orderId);
 
-  // 2) Pop the newest revision from the top of the stack
-  Revision r;
-  peekRevision(r);                            // Stack: look at the newest change
-
-  Order* o = searchOrder(r.orderId);          // BST: find its order
-  if (o != NULL && o->status == "Done") {
-    cout << "Order " << r.orderId << " is already produced, the change can't be undone.\n";
-    return;
-  }
-  popRevision(r);               // r now holds the order ID and its old design
-
-  // 3) Find the order of this revision in the BST
-  Order* o = searchOrder(r.orderId);
-
-  // 4) Check the 3 possible cases
-  if (o == NULL) {
-    // The order was deleted after its design was changed, so there is nothing to restore
-    cout << "Order " << r.orderId << " was deleted, nothing to restore.\n";
-  } else if (o->status == "Done") {
-    // The order was already produced, so its design must stay as it is
-    cout << "Order " << r.orderId << " is already produced, can't undo.\n";
-  } else {
-    // Normal case: put the old design back
-    o->design = r.oldDesign;
-    cout << "Undo done. Design is back to: " << o->design << "\n";
+    if (o == NULL) {
+      cout << "Order " << r.orderId << " was deleted, nothing to restore.\n";
+    }
+    else if (o->status == "Done") {
+      cout << "Order " << r.orderId << " is already produced, can't undo.\n";
+    }
+    else {
+      o->design = r.oldDesign;
+      cout << "Undo done. Design is back to: " << o->design << "\n";
+    }
   }
 }
 
