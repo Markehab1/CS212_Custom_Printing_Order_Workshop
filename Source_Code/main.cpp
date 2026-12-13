@@ -334,59 +334,56 @@ void findOrderUI() {
   }
 }
 
-// Changes an order's design and saves the old one in the stack so it can be undone
+// Changes an order's design and saves the old one in the stack
 void changeDesignUI() {
   int id = readInt("Order ID: ");
-  Order* o = searchOrder(id);                 // BST: find the order
+  Order* o = searchOrder(id);
+
   if (o == NULL) {
     cout << "Order not found.\n";
-    return;
   }
-  if (o->status == "Done") {
+  else if (o->status == "Done") {
     cout << "This order is already produced, its design can't be changed.\n";
-    return;
   }
+  else {
+    cout << "Current design: " << o->design << "\n";
+    string newDesign = readText("New design: ");
 
-  cout << "Current design: " << o->design << "\n";
-  string newDesign = readText("New design: ");
+    Revision r;
+    r.orderId = id;
+    r.oldDesign = o->design;
 
-  Revision r;                                 // save the OLD design first
-  r.orderId = id;
-  r.oldDesign = o->design;
-  if (!pushRevision(r)) {                     // Stack: push
-    cout << "Revision history is full, the design was not changed.\n";
-    return;
+    if (pushRevision(r)) {
+      o->design = newDesign;
+      cout << "Design changed. You can undo this from option 4.\n";
+    }
+    else {
+      cout << "Revision history is full, the design was not changed.\n";
+    }
   }
-
-  o->design = newDesign;                      // now change it in the BST
-  cout << "Design changed. You can undo this from option 4.\n";
 }
 
 // Restores the last design change (Last In, First Out)
 void undoDesignUI() {
   if (isStackEmpty()) {
     cout << "Nothing to undo.\n";
-    return;
   }
+  else {
+    Revision r;
+    popRevision(r);
+    Order* o = searchOrder(r.orderId);
 
-  Revision r;
-  peekRevision(r);                            // Stack: look at the newest change
-
-  Order* o = searchOrder(r.orderId);          // BST: find its order
-  if (o != NULL && o->status == "Done") {
-    cout << "Order " << r.orderId << " is already produced, the change can't be undone.\n";
-    return;
+    if (o == NULL) {
+      cout << "Order " << r.orderId << " was deleted, nothing to restore.\n";
+    }
+    else if (o->status == "Done") {
+      cout << "Order " << r.orderId << " is already produced, can't undo.\n";
+    }
+    else {
+      o->design = r.oldDesign;
+      cout << "Undo done. Design is back to: " << o->design << "\n";
+    }
   }
-
-  popRevision(r);                             // Stack: remove the newest change
-  if (o == NULL) {
-    cout << "Order " << r.orderId << " was deleted, the change was removed from the history.\n";
-    return;
-  }
-
-  o->design = r.oldDesign;                    // put the old design back
-  cout << "Undo done. Order " << o->orderId
-      << " design is back to: " << o->design << "\n";
 }
 
 // Deletes an order from the BST
