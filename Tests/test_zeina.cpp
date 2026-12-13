@@ -1,11 +1,8 @@
-// test_zeina.cpp - tests for RevisionStack.cpp
-// Each check prints PASS or FAIL.
-
 #include <iostream>
 #include "../Source_Code/RevisionStack.h"
 using namespace std;
 
-// Prints PASS or FAIL
+// Prints PASS or FAIL depending on the result
 void check(bool ok) {
   if (ok)
     cout << "PASS" << endl;
@@ -13,7 +10,7 @@ void check(bool ok) {
     cout << "FAIL" << endl;
 }
 
-// Builds a revision from an order ID and an old design
+// Handy shortcut so I don't have to fill in a Revision by hand each time
 Revision makeRevision(int orderId, string oldDesign) {
   Revision r;
   r.orderId = orderId;
@@ -22,9 +19,9 @@ Revision makeRevision(int orderId, string oldDesign) {
 }
 
 int main() {
-  Revision r;  // receives the revision from pop and peek
+  Revision r;  // pop and peek put their result in here
 
-  // ===== Empty stack =====
+  //  Nothing in the stack yet 
   cout << "Test 1 - new stack is empty: ";
   check(isStackEmpty());
 
@@ -43,7 +40,7 @@ int main() {
   cout << "Test 6 - display on empty: ";
   displayRevisions();
 
-  // ===== One revision =====
+  //  Just one revision  
   cout << "Test 7 - push a revision: ";
   check(pushRevision(makeRevision(101, "Logo A")));
 
@@ -59,7 +56,7 @@ int main() {
   cout << "Test 11 - peek does not remove (size still 1): ";
   check(stackSize() == 1);
 
-  // ===== LIFO order =====
+  //  Making sure it's last in, first out 
   pushRevision(makeRevision(101, "Logo B"));
   pushRevision(makeRevision(102, "Text C"));
 
@@ -81,7 +78,7 @@ int main() {
   cout << "Test 17 - stack is empty again: ";
   check(isStackEmpty());
 
-  // ===== Full stack (100) =====
+  // ===== Filling the stack up to the limit (100) =====
   for (int i = 1; i <= STACK_SIZE; i++)
     pushRevision(makeRevision(i, "Design"));
 
