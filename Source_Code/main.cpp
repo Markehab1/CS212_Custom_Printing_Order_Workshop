@@ -1,3 +1,4 @@
+#include <climits>
 #include <iostream>
 #include <string>
 #include "MaterialList.h"
@@ -16,20 +17,25 @@ int readInt(string prompt) {
     cout << prompt;
     string input;
     cin >> input;
+    int value = 0;
     bool isValid = true;
-    for (int i = 0; i < input.length(); i++){
-      if (input[i] < '0' || input[i] > '9') {
-      isValid = false;}
-    }
-    if (isValid == false) {
-      cout << "Wrong input, please enter a number" << endl;
-    } else {
-      int value = 0;
-      for (int i = 0; i < input.length(); i++) {
-        value = value * 10 + (input[i] - '0');
+    for (char character : input) {
+      if (character < '0' || character > '9') {
+        isValid = false;
+        break;
       }
+      const int digit = character - '0';
+      // Check that the next digit fits before multiplying the current value.
+      if (value > (INT_MAX - digit) / 10) {
+        isValid = false;
+        break;
+      }
+      value = value * 10 + digit;
+    }
+    if (isValid) {
       return value;
     }
+    cout << "Wrong input, please enter a number" << endl;
   }
 }
 
@@ -113,6 +119,7 @@ void loadSampleData() {
 // ================= Materials actions =================
 
 
+// Reads and validates a new material before adding it to the list.
 void addMaterialUI() {
   Material m;
 
@@ -248,9 +255,19 @@ void restockUI() {
     return;
   }
 
+  const int maxAmount = INT_MAX - m->stock;
+  if (maxAmount == 0) {
+    cout << "Stock is already at the maximum.\n";
+    return;
+  }
+
   int amount = readInt("Amount to add: ");
-  while (amount <= 0) {
-    cout << "Amount must be more than 0.\n";
+  while (amount <= 0 || amount > maxAmount) {
+    if (amount <= 0) {
+      cout << "Amount must be more than 0.\n";
+    } else {
+      cout << "Amount is too large for the current stock.\n";
+    }
     amount = readInt("Amount to add: ");
   }
 
