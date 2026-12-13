@@ -21,14 +21,14 @@ All the data structures and algorithms are written by hand.
 
 | Structure | What it stores | Files | Written by |
 |---|---|---|---|
-| Singly linked list | The materials catalog (ID, name, price, stock) | `MaterialList.h` / `MaterialList.cpp` | Abdulrahman |
+| Singly linked list | The materials catalog (ID, name, price, stock) | `MaterialList.h` / `MaterialList.cpp` | Abdelrahman |
 | Circular queue (array, size 50) | The IDs of the orders waiting for production (first in, first out) | `ProductionQueue.h` / `ProductionQueue.cpp` | Maya |
 | Stack (array, size 100) | Old designs, so the last design change can be undone (last in, first out) | `RevisionStack.h` / `RevisionStack.cpp` | Zeina |
 | Binary search tree | All the orders, arranged by order ID | `OrderBST.h` / `OrderBST.cpp` | Omar |
-| Selection, bubble and insertion sort | Sort the materials by price, cheapest first. The Materials menu uses selection sort. The files also contain bubble sort and insertion sort | `Sorting.h` / `Sorting.cpp` | Abdulrahman |
+| Selection, bubble and insertion sort | Sort the materials by price, cheapest first. The Materials menu uses selection sort. The files also contain bubble sort and insertion sort | `Sorting.h` / `Sorting.cpp` | Abdelrahman |
 | Linear search | Finds a material by its name (not case-sensitive) | `Search.h` / `Search.cpp` | Jana |
 
-`Models.h` holds the shared `Material`, `Order` and `Revision` structs. `main.cpp` holds the menus and connects all the structures. Each member wrote the menu functions for their own structure inside `main.cpp` (see the Team table below).
+`Models.h` holds the shared `Material`, `Order` and `Revision` structs. `main.cpp` holds the menus and connects all the structures. The menu functions for the structures are also in `main.cpp`. The Team table below shows which member is assigned to each part.
 
 ## Menus
 
@@ -59,7 +59,7 @@ You need a C++ compiler such as g++ (MinGW or MSYS2).
 **With g++ in PowerShell**, from the main project folder:
 
 ```powershell
-g++ -std=c++11 Source_Code/*.cpp -o program.exe
+g++ -std=c++11 (Get-ChildItem Source_Code\*.cpp).FullName -o program.exe
 .\program.exe
 ```
 
