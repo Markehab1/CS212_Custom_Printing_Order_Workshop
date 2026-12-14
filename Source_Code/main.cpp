@@ -1,4 +1,3 @@
-#include <climits>
 #include <iostream>
 #include <string>
 #include "MaterialList.h"
@@ -17,25 +16,20 @@ int readInt(string prompt) {
     cout << prompt;
     string input;
     cin >> input;
-    int value = 0;
     bool isValid = true;
-    for (char character : input) {
-      if (character < '0' || character > '9') {
-        isValid = false;
-        break;
-      }
-      const int digit = character - '0';
-      // Check that the next digit fits before multiplying the current value.
-      if (value > (INT_MAX - digit) / 10) {
-        isValid = false;
-        break;
-      }
-      value = value * 10 + digit;
+    for (int i = 0; i < input.length(); i++){
+      if (input[i] < '0' || input[i] > '9') {
+      isValid = false;}
     }
-    if (isValid) {
+    if (isValid == false) {
+      cout << "Wrong input, please enter a number" << endl;
+    } else {
+      int value = 0;
+      for (int i = 0; i < input.length(); i++) {
+        value = value * 10 + (input[i] - '0');
+      }
       return value;
     }
-    cout << "Wrong input, please enter a number" << endl;
   }
 }
 
@@ -119,7 +113,6 @@ void loadSampleData() {
 // ================= Materials actions =================
 
 
-// Reads and validates a new material before adding it to the list.
 void addMaterialUI() {
   Material m;
 
@@ -255,19 +248,9 @@ void restockUI() {
     return;
   }
 
-  const int maxAmount = INT_MAX - m->stock;
-  if (maxAmount == 0) {
-    cout << "Stock is already at the maximum.\n";
-    return;
-  }
-
   int amount = readInt("Amount to add: ");
-  while (amount <= 0 || amount > maxAmount) {
-    if (amount <= 0) {
-      cout << "Amount must be more than 0.\n";
-    } else {
-      cout << "Amount is too large for the current stock.\n";
-    }
+  while (amount <= 0) {
+    cout << "Amount must be more than 0.\n";
     amount = readInt("Amount to add: ");
   }
 
@@ -282,22 +265,19 @@ void restockUI() {
 
 // Prints one order's details
 void printOrder(Order* o) {
-  cout << "Order #" << o->orderId;
-  cout << " | Customer: " << o->customer;
-  cout << " | Material: " << o->materialId;
-  cout << " | Qty: " << o->qty;
-  cout << " | Design: " << o->design;
-  cout << " | Status: " << o->status << endl;
+  cout << "Order #" << o->orderId << " | Customer: " << o->customer
+       << " | Material: " << o->materialId << " | Qty: " << o->qty
+       << " | Design: " << o->design << " | Status: " << o->status << "\n";
 }
 
 // Creates a new order: saves it in the BST and adds its ID to the production queue
 void placeOrderUI() {
   if (isMaterialListEmpty()) {
-    cout << "Add a material first." << endl;
+    cout << "Add a material first.\n";
     return;
   }
   if (isQueueFull()) {
-    cout << "The production line is full (50 orders). Produce some orders first." << endl;
+    cout << "The production line is full (50 orders). Produce some orders first.\n";
     return;
   }
 
@@ -306,28 +286,28 @@ void placeOrderUI() {
   o.orderId = readInt("Order ID: ");
   while (o.orderId <= 0 || o.orderId > 100000 || searchOrder(o.orderId) != NULL) {
     if (o.orderId <= 0 || o.orderId > 100000) {
-      cout << "Order ID must be between 1 and 100000." << endl;
+      cout << "Order ID must be between 1 and 100000.\n";
     } else {
-      cout << "This order ID already exists." << endl;
+      cout << "This order ID already exists.\n";
     }
     o.orderId = readInt("Order ID: ");
   }
 
   o.customer = readText("Customer name: ");
   while (!hasLetter(o.customer)) {
-    cout << "Name must contain letters." << endl;
+    cout << "Name must contain letters.\n";
     o.customer = readText("Customer name: ");
   }
 
   o.materialId = readInt("Material ID: ");
   while (findMaterial(o.materialId) == NULL) {
-    cout << "Material not found." << endl;
+    cout << "Material not found.\n";
     o.materialId = readInt("Material ID: ");
   }
 
   o.qty = readInt("Quantity: ");
   while (o.qty <= 0) {
-    cout << "Quantity must be more than 0." << endl;
+    cout << "Quantity must be more than 0.\n";
     o.qty = readInt("Quantity: ");
   }
 
@@ -336,7 +316,7 @@ void placeOrderUI() {
 
   insertOrder(o);            // BST: store the order
   enqueueOrder(o.orderId);   // Queue: wait for production
-  cout << "Order placed successfully." << endl;
+  cout << "Order placed successfully.\n";
 }
 
 // Shows one order by its ID
@@ -345,62 +325,64 @@ void findOrderUI() {
   Order* o = searchOrder(id);
   if (o == NULL) {
     cout << "Order not found.\n";
-  }
-  else {
+  } else {
     printOrder(o);
   }
 }
 
-// Changes an order's design and saves the old one in the stack
+// Changes an order's design and saves the old one in the stack so it can be undone
 void changeDesignUI() {
   int id = readInt("Order ID: ");
-  Order* o = searchOrder(id);
-
+  Order* o = searchOrder(id);                 // BST: find the order
   if (o == NULL) {
     cout << "Order not found.\n";
+    return;
   }
-  else if (o->status == "Done") {
+  if (o->status == "Done") {
     cout << "This order is already produced, its design can't be changed.\n";
+    return;
   }
-  else {
-    cout << "Current design: " << o->design << "\n";
-    string newDesign = readText("New design: ");
 
-    Revision r;
-    r.orderId = id;
-    r.oldDesign = o->design;
+  cout << "Current design: " << o->design << "\n";
+  string newDesign = readText("New design: ");
 
-    if (pushRevision(r)) {
-      o->design = newDesign;
-      cout << "Design changed. You can undo this from option 4.\n";
-    }
-    else {
-      cout << "Revision history is full, the design was not changed.\n";
-    }
+  Revision r;                                 // save the OLD design first
+  r.orderId = id;
+  r.oldDesign = o->design;
+  if (!pushRevision(r)) {                     // Stack: push
+    cout << "Revision history is full, the design was not changed.\n";
+    return;
   }
+
+  o->design = newDesign;                      // now change it in the BST
+  cout << "Design changed. You can undo this from option 4.\n";
 }
 
 // Restores the last design change (Last In, First Out)
 void undoDesignUI() {
   if (isStackEmpty()) {
     cout << "Nothing to undo.\n";
+    return;
   }
-  else {
-    Revision r;
-    popRevision(r);
-    Order* o = searchOrder(r.orderId);
 
-    if (o == NULL) {
-      cout << "Order " << r.orderId << " was deleted, nothing to restore.\n";
-    }
-    else if (o->status == "Done") {
-      cout << "Order " << r.orderId << " is already produced, can't undo.\n";
-    }
-    else {
-      o->design = r.oldDesign;
-      cout << "Undo done. Design is back to: " << o->design << "\n";
-    }
+  Revision r;
+  peekRevision(r);                            // Stack: look at the newest change
+
+  Order* o = searchOrder(r.orderId);          // BST: find its order
+  if (o != NULL && o->status == "Done") {
+    cout << "Order " << r.orderId << " is already produced, the change can't be undone.\n";
+    return;
   }
+
+  popRevision(r);                             // Stack: remove the newest change
+  if (o == NULL) {
+    cout << "Order " << r.orderId << " was deleted, the change was removed from the history.\n";
+    return;
+  }
+
+  o->design = r.oldDesign;                    // put the old design back
+  cout << "Undo done. Order " << o->orderId
+      << " design is back to: " << o->design << "\n";
 }
 
 // Deletes an order from the BST
