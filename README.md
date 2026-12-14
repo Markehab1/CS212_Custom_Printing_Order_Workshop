@@ -59,7 +59,7 @@ You need a C++ compiler such as g++ (MinGW or MSYS2).
 **With g++ in PowerShell**, from the main project folder:
 
 ```powershell
-g++ -std=c++11 Source_Code/*.cpp -o program.exe
+g++ -std=c++11 (Get-ChildItem Source_Code\*.cpp).FullName -o program.exe
 .\program.exe
 ```
 
